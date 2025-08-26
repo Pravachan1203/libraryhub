@@ -23,21 +23,14 @@ A full-stack library management system with user authentication, book management
 - **Frontend**: `http://localhost:5173`
 - **Backend**: `http://localhost:4000`
 
-## Features
-
-- **User Authentication**: Signup/Login with JWT
-- **Book Management**: Add, edit, delete books (Admin only)
-- **Reading Lists**: Save books to personal reading list (Students)
-- **Web Scraping**: Fetch books from Open Library (Admin only)
-- **Search & Filter**: Find books by title, author, category
-
+ 
 ## Default Admin Account
 
 - **Email**: `admin@library.com`
 - **Password**: `admin123`
-
 ## Technologies
 
 - **Backend**: Node.js, Express, MongoDB, JWT
 - **Frontend**: React, Tailwind CSS, React Router
 - **Database**: MongoDB
+
