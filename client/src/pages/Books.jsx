@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { Search, BookOpen, Plus, ExternalLink, Filter } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { Search, BookOpen, Plus, ExternalLink, Filter, ChevronDown, X } from 'lucide-react';
 import CustomNavbar from '../components/CustomNavbar';
 
 const Books = () => {
@@ -11,7 +11,33 @@ const Books = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [user, setUser] = useState(null);
   const [addingToList, setAddingToList] = useState(null);
+  const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
   const booksPerPage = 12;
+  const dropdownRef = useRef(null);
+
+  // Get unique categories from books
+  const categories = [...new Set(allBooks.map(book => book.category).filter(Boolean))].sort();
+
+  // Click outside handler for dropdown
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setShowCategoryDropdown(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
+  // Clear all filters
+  const clearFilters = () => {
+    setSearchTerm('');
+    setCategory('');
+    setCurrentPage(1);
+  };
 
   useEffect(() => {
     const userData = localStorage.getItem('user');
@@ -129,6 +155,53 @@ const Books = () => {
                   />
                 </div>
               </div>
+              
+              {/* Category Dropdown */}
+              <div className="relative" ref={dropdownRef}>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Category
+                </label>
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setShowCategoryDropdown(!showCategoryDropdown)}
+                    className="w-full md:w-48 px-4 py-3 border border-gray-300 rounded-lg bg-white text-left focus:ring-2 focus:ring-orange-500 focus:border-orange-500 flex items-center justify-between"
+                  >
+                    <span className={category ? 'text-gray-900' : 'text-gray-500'}>
+                      {category || 'All Categories'}
+                    </span>
+                    <ChevronDown className={`h-5 w-5 text-gray-400 transition-transform ${showCategoryDropdown ? 'rotate-180' : ''}`} />
+                  </button>
+                  
+                  {showCategoryDropdown && (
+                    <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-auto">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCategory('');
+                          setShowCategoryDropdown(false);
+                        }}
+                        className="w-full px-4 py-2 text-left hover:bg-gray-100 text-gray-700"
+                      >
+                        All Categories
+                      </button>
+                      {categories.map((cat) => (
+                        <button
+                          key={cat}
+                          type="button"
+                          onClick={() => {
+                            setCategory(cat);
+                            setShowCategoryDropdown(false);
+                          }}
+                          className="w-full px-4 py-2 text-left hover:bg-gray-100 text-gray-700"
+                        >
+                          {cat}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
              
               <button
                 type="submit"
@@ -138,6 +211,33 @@ const Books = () => {
                 Search
               </button>
             </div>
+            
+            {/* Active Filters and Clear Button */}
+            {(searchTerm || category) && (
+              <div className="flex items-center justify-between pt-4 border-t border-gray-200">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-gray-600">Active filters:</span>
+                  {searchTerm && (
+                    <span className="inline-flex items-center px-2 py-1 rounded-full text-xs bg-orange-100 text-orange-700">
+                      Search: "{searchTerm}"
+                    </span>
+                  )}
+                  {category && (
+                    <span className="inline-flex items-center px-2 py-1 rounded-full text-xs bg-orange-100 text-orange-700">
+                      Category: {category}
+                    </span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="flex items-center text-sm text-gray-600 hover:text-gray-800"
+                >
+                  <X className="h-4 w-4 mr-1" />
+                  Clear filters
+                </button>
+              </div>
+            )}
           </form>
         </div>
 
@@ -189,13 +289,15 @@ const Books = () => {
                 </p>
                 
                 <div className="flex items-center justify-between mb-4">
-                  
                   <span className={`px-2 py-1 text-xs rounded-full ${
                     book.availability === 'Available' 
                       ? 'bg-green-100 text-green-700' 
                       : 'bg-red-100 text-red-700'
                   }`}>
                     {book.availability}
+                  </span>
+                  <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
+                    {book.category}
                   </span>
                 </div>
                 
